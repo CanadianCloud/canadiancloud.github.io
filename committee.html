@@ -14,13 +14,18 @@
     ul { line-height: 1.9; }
     .top { display:flex; justify-content: space-between; align-items:center; gap: 12px; flex-wrap: wrap; }
     button { padding: 8px 12px; cursor: pointer; }
+    .join-link { border: 0; background: none; color: #064b84; padding: 0; text-decoration: underline; font: inherit; }
+    dialog { width: min(340px, calc(100% - 50px)); border: 1px solid #ccd5e4; border-radius: 12px; }
+    dialog::backdrop { background: #0b162c88; }
+    dialog h2 { margin: 0; }
+    dialog button { margin-top: 14px; }
   </style>
 </head>
 <body>
   <script>
     // Gate check
     if (sessionStorage.getItem("cc_auth") !== "1") {
-      window.location.replace("committee.html");
+      window.location.replace("/");
     }
   </script>
 
@@ -33,7 +38,7 @@
   <p>Toronto Cloud Summit Utilities:</p>
   <ul>
     <li><a href="https://www.cloudsummit.ca" target="_blank" rel="noopener">Public Website</a></li>
-    <li><a href="https://chat.whatsapp.com/BcXy1gE7Byo1LdK08E63ar" target="_blank" rel="noopener">Whatsapp</a></li>
+    <li><button type="button" data-group="committee_toronto_summit" class="join-link">WhatsApp</button></li>
     <li><a href="https://cloudsummit.atlassian.net/wiki/spaces/TC" target="_blank" rel="noopener">Confluence</a></li>
     <li><a href="https://github.com/orgs/CanadianCloud/projects/1" target="_blank" rel="noopener">Github Project</a></li>
     <li><a href="https://drive.google.com/drive/folders/1yioUJT8KYMgStN0jnJ1pSGp3EQT_8AtN?usp=drive_link" target="_blank" rel="noopener">Google Drive</a></li>
@@ -42,7 +47,7 @@
   <p>Vancouver Cloud Summit Utilities:</p>
   <ul>
     <li><a href="https://www.cloudsummit.ca" target="_blank" rel="noopener">Public Website</a></li>
-    <li><a href="https://chat.whatsapp.com/JxVM3GgKMmzGXaid4BqBYq" target="_blank" rel="noopener">Whatsapp</a></li>
+    <li><button type="button" data-group="committee_vancouver_summit" class="join-link">WhatsApp</button></li>
     <li><a href="https://cpca-events.atlassian.net/wiki/x/OwEXAw" target="_blank" rel="noopener">Confluence</a></li>
     <li><a href="https://github.com/orgs/CanadianCloud/projects/2" target="_blank" rel="noopener">Github Project</a></li>
     <li><a href="https://drive.google.com/drive/folders/1yioUJT8KYMgStN0jnJ1pSGp3EQT_8AtN?usp=drive_link" target="_blank" rel="noopener">Google Drive</a></li>
@@ -52,7 +57,7 @@
   <p>Hacker Rivals Utilities:</p>
   <ul>
     <li><a href="https://www.hackerrivals.com" target="_blank" rel="noopener">Public Website</a></li>
-    <li><a href="https://chat.whatsapp.com/KdXwSq68Zx4IST6hB08wrn" target="_blank" rel="noopener">Whatsapp</a></li>
+    <li><button type="button" data-group="committee_hacker_rivals" class="join-link">WhatsApp</button></li>
     <li><a href="https://hackers.atlassian.net/wiki/x/BYER" target="_blank" rel="noopener">Confluence</a></li>
     <li><a href="https://drive.google.com/drive/folders/1RE856XE93MFMNYMeQIyqxL1DZxce-P7I?usp=drive_link" target="_blank" rel="noopener">Google Drive</a></li>
   </ul>
@@ -60,7 +65,7 @@
   <p>Vancouver AWS Usergroup Utilities:</p>
   <ul>
     <li><a href="https://www.awscanada.ca" target="_blank" rel="noopener">Public Website</a></li>
-    <li><a href="https://chat.whatsapp.com/DSIFpgySRfy9zueULHeGwn" target="_blank" rel="noopener">Whatsapp</a></li>
+    <li><button type="button" data-group="committee_vancouver_aws" class="join-link">WhatsApp</button></li>
     <li><a href="https://github.com/CanadianCloud/aws-ug-vancouver" target="_blank" rel="noopener">Github</a></li>
     <li><a href="https://drive.google.com/drive/folders/1AqF2-ovE6VahtvC_33h6ZWCaFnLwDscT?usp=drive_link" target="_blank" rel="noopener">Google Drive</a></li>
   </ul>
@@ -68,7 +73,7 @@
   <p>Vancouver Azure Usergroup Utilities:</p>
   <ul>
     <li><a href="https://www.azurecanada.ca" target="_blank" rel="noopener">Public Website</a></li>
-    <li><a href="https://chat.whatsapp.com/CFglk0hkAZOG1APetZ7kPE" target="_blank" rel="noopener">Whatsapp</a></li>
+    <li><button type="button" data-group="committee_vancouver_azure" class="join-link">WhatsApp</button></li>
     <li><a href="https://github.com/CanadianCloud/azure-ug-vancouver" target="_blank" rel="noopener">Github</a></li>
     <li><a href="https://drive.google.com/drive/folders/1D_RgIKfHidrRasB79OiCw61XMtCsr5tC?usp=drive_link" target="_blank" rel="noopener">Google Drive</a></li>
   </ul>
@@ -79,6 +84,72 @@
       window.location.href = "https://www.canadiancloud.org";
     });
   </script>
+  <dialog id="join-dialog" aria-labelledby="join-title">
+    <h2 id="join-title">Join WhatsApp</h2>
+    <form id="join-form" method="post" action="https://join.invalid/join" target="_blank" rel="noopener">
+      <input type="hidden" name="group">
+      <input type="hidden" name="cf-turnstile-response">
+      <p id="join-status" role="status"></p>
+      <div id="join-check"></div>
+      <button type="submit" disabled>Open WhatsApp</button>
+      <button type="button" id="cancel-join">Cancel</button>
+    </form>
+  </dialog>
+  <script>
+    const dialog = document.getElementById('join-dialog')
+    const form = document.getElementById('join-form')
+    const token = form.elements.namedItem('cf-turnstile-response')
+    const submit = form.querySelector('[type=submit]')
+    const message = document.getElementById('join-status')
+    let widget
+    function verificationFailed() {
+      token.value = ''
+      submit.disabled = true
+      message.textContent = 'The check didn’t finish. Close this window and try again.'
+      return true
+    }
+    function loadCheck() {
+      if (!dialog.open || widget !== undefined) return
+      const group = form.elements.namedItem('group').value
+      widget = turnstile.render('#join-check', {
+        sitekey: 'SITE_KEY',
+        action: group,
+        size: 'flexible',
+        'response-field': false,
+        callback(value) {
+          token.value = value
+          submit.disabled = !value
+          message.textContent = 'Check complete. Open WhatsApp to continue.'
+        },
+        'expired-callback': verificationFailed,
+        'timeout-callback': verificationFailed,
+        'error-callback': verificationFailed,
+      })
+    }
+    document.querySelectorAll('[data-group]').forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault()
+        if (sessionStorage.getItem('cc_auth') !== '1') return location.replace('/')
+        form.elements.namedItem('group').value = link.dataset.group
+        message.textContent = 'Complete the check to open this committee group.'
+        dialog.showModal()
+        if (window.turnstile) loadCheck()
+        else setTimeout(() => { if (dialog.open && !window.turnstile) verificationFailed() }, 12000)
+      })
+    })
+    form.addEventListener('submit', event => {
+      if (!token.value || sessionStorage.getItem('cc_auth') !== '1') return event.preventDefault()
+      setTimeout(() => dialog.close(), 0)
+    })
+    document.getElementById('cancel-join').addEventListener('click', () => dialog.close())
+    dialog.addEventListener('close', () => {
+      if (widget !== undefined) turnstile.remove(widget)
+      widget = undefined
+      token.value = ''
+      submit.disabled = true
+    })
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=loadCheck" async defer></script>
 </body>
 </html>
 
