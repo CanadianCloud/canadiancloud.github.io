@@ -5,6 +5,8 @@ import worker from '../workers/whatsapp.mjs'
 const groups = {
   azure_vancouver: 'www.azurecanada.ca',
   aws_vancouver: 'awscanada.ca',
+  canadian_cloud: 'canadiancloud.org',
+  hacker_rivals: 'hackerrivals.com',
   committee_toronto_summit: 'canadiancloud.org',
   committee_vancouver_summit: 'canadiancloud.org',
   committee_hacker_rivals: 'canadiancloud.org',
@@ -49,6 +51,21 @@ for (const [group, hostname] of Object.entries(groups)) {
     }
   })
 }
+test('public and committee invites reject tokens from the wrong host or action', async () => {
+  for (const [group, hostname, action] of [
+    ['hacker_rivals', 'canadiancloud.org', 'hacker_rivals'],
+    ['canadian_cloud', 'hackerrivals.com', 'canadian_cloud'],
+    ['committee_hacker_rivals', 'hackerrivals.com', 'committee_hacker_rivals'],
+    ['committee_hacker_rivals', 'canadiancloud.org', 'canadian_cloud'],
+    ['canadian_cloud', 'canadiancloud.org', 'committee_hacker_rivals'],
+  ]) {
+    result = { success: true, hostname, action }
+    const blocked = await worker.fetch(request(group, hostname), secrets)
+    assert.equal(blocked.status, 403)
+    assert.equal(blocked.headers.get('location'), null)
+  }
+})
+
 test('the 8 KiB limit applies to streamed forms even without a reliable Content-Length', async () => {
   const original = request('aws_vancouver', 'awscanada.ca')
   const prefix = await original.text() + '&extra='

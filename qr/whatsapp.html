@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="strict-origin">
+  <title>Join WhatsApp | Canadian Public Cloud Association</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+      background: #061323; color: #111f33; font: 1rem/1.55 system-ui, sans-serif; }
+    main { width: min(28rem, 100%); background: white; padding: clamp(1rem, 5vw, 2.5rem);
+      border-radius: 1rem; box-shadow: 0 12px 48px #0002; border-top: .4rem solid #8cf5c5; }
+    h1 { font-size: clamp(1.6rem, 5vw, 2rem); line-height: 1.15; letter-spacing: -.035em; margin: .5rem 0; }
+    p { margin: .8rem 0 1.2rem; }
+    a, button { color: #084f45; font: inherit; }
+    button { padding: .65rem 1rem; background: #084f45; color: white; border: 0; cursor: pointer; border-radius: .35rem; }
+    a { display: inline-block; margin-top: 1.25rem; }
+    @media (max-width: 30rem) { body { background: white; } main { box-shadow: none; border-radius: 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>Canadian Public Cloud Association</strong>
+    <h1>Join WhatsApp</h1>
+    <form method="post" action="https://canadian-cloud-whatsapp.matt-4e6.workers.dev/join" id="invite">
+      <input type="hidden" name="group" value="canadian_cloud">
+      <input type="hidden" name="cf-turnstile-response" id="token">
+      <p id="status" role="status">A quick check helps keep spam out of the group. WhatsApp will open automatically.</p>
+      <noscript>Enable JavaScript to complete the check.</noscript>
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAG0KiwcvnOr0Qg4D" data-action="canadian_cloud"
+        data-response-field="false" data-size="flexible" data-callback="verified"
+        data-error-callback="failed" data-timeout-callback="failed" data-expired-callback="failed"></div>
+      <button type="button" id="retry" hidden>Try again</button>
+    </form>
+    <a href="/">Back to Canadian Cloud</a>
+  </main>
+  <script>
+    const form = document.getElementById('invite')
+    const message = document.getElementById('status')
+    const retry = document.getElementById('retry')
+    retry.addEventListener('click', () => location.reload())
+    function failed() {
+      message.textContent = 'The check didn’t finish. Please try again.'
+      retry.hidden = false
+      return true
+    }
+    function verified(token) {
+      if (!token) return failed()
+      document.getElementById('token').value = token
+      retry.hidden = true
+      message.textContent = 'Opening WhatsApp…'
+      form.submit()
+    }
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) failed()
+    })
+    setTimeout(() => { if (!window.turnstile) failed() }, 12000)
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer onerror="failed()"></script>
+</body>
+</html>

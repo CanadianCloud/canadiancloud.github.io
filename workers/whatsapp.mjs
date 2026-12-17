@@ -2,6 +2,8 @@
 const destinations = new Map([
   ['azure_vancouver', 'azurecanada.ca'],
   ['aws_vancouver', 'awscanada.ca'],
+  ['canadian_cloud', 'canadiancloud.org'],
+  ['hacker_rivals', 'hackerrivals.com'],
   ['committee_toronto_summit', 'canadiancloud.org'],
   ['committee_vancouver_summit', 'canadiancloud.org'],
   ['committee_hacker_rivals', 'canadiancloud.org'],
