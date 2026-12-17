@@ -9,11 +9,23 @@ const destinations = new Map([
   ['committee_vancouver_azure', 'canadiancloud.org'],
 ])
 
+const maxFormBytes = 8192
 const headers = {
   'Cache-Control': 'private, no-store',
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex, nofollow',
+}
+
+async function readForm(body) {
+  const bytes = new Uint8Array(maxFormBytes)
+  let size = 0
+  for await (const chunk of body) {
+    if (size + chunk.byteLength > maxFormBytes) return null
+    bytes.set(chunk, size)
+    size += chunk.byteLength
+  }
+  return new URLSearchParams(new TextDecoder().decode(bytes.subarray(0, size)))
 }
 
 function failure(status) {
@@ -32,9 +44,16 @@ export default {
     if (request.method !== 'POST') return failure(405)
     const type = request.headers.get('Content-Type')?.split(';')[0].trim()
     if (type !== 'application/x-www-form-urlencoded') return failure(415)
-    if (Number(request.headers.get('Content-Length')) > 8192) return failure(413)
+    if (Number(request.headers.get('Content-Length')) > maxFormBytes) return failure(413)
+    if (!request.body) return failure(400)
 
-    const form = new URLSearchParams(await request.text())
+    let form
+    try {
+      form = await readForm(request.body)
+    } catch {
+      return failure(400)
+    }
+    if (!form) return failure(413)
     const group = form.get('group')
     const domain = destinations.get(group)
     const origin = request.headers.get('Origin')

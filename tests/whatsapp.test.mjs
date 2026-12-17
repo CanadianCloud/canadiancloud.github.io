@@ -49,6 +49,27 @@ for (const [group, hostname] of Object.entries(groups)) {
     }
   })
 }
+test('the 8 KiB limit applies to streamed forms even without a reliable Content-Length', async () => {
+  const original = request('aws_vancouver', 'awscanada.ca')
+  const prefix = await original.text() + '&extra='
+  result = { success: true, action: 'aws_vancouver', hostname: 'awscanada.ca' }
+  for (const [length, declared, status] of [[8192, null, 303], [8193, null, 413], [8193, '20', 413]]) {
+    const headers = new Headers(original.headers)
+    if (declared) headers.set('Content-Length', declared)
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(prefix))
+        controller.enqueue(new Uint8Array(length - prefix.length).fill(97))
+        controller.close()
+      },
+    })
+    const streamed = new Request(original.url, { method: 'POST', headers, body, duplex: 'half' })
+    const response = await worker.fetch(streamed, secrets)
+    assert.equal(response.status, status)
+    if (status === 413) assert.equal(response.headers.get('location'), null)
+  }
+})
+
 test('malformed, cross-community, unconfigured, and direct requests fail closed', async () => {
   result = {success: true, action: 'azure_vancouver', hostname: 'www.azurecanada.ca'}
   for (const bad of [

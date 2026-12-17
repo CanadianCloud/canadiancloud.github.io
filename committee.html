@@ -86,7 +86,7 @@
   </script>
   <dialog id="join-dialog" aria-labelledby="join-title">
     <h2 id="join-title">Join WhatsApp</h2>
-    <form id="join-form" method="post" action="https://join.invalid/join" target="_blank" rel="noopener">
+    <form id="join-form" method="post" action="https://canadian-cloud-whatsapp.matt-4e6.workers.dev/join" target="_blank" rel="noopener">
       <input type="hidden" name="group">
       <input type="hidden" name="cf-turnstile-response">
       <p id="join-status" role="status"></p>
@@ -112,7 +112,7 @@
       if (!dialog.open || widget !== undefined) return
       const group = form.elements.namedItem('group').value
       widget = turnstile.render('#join-check', {
-        sitekey: 'SITE_KEY',
+        sitekey: '0x4AAAAAAG0KiwcvnOr0Qg4D',
         action: group,
         size: 'flexible',
         'response-field': false,
